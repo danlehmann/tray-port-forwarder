@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TrayPopoverView: View {
     @StateObject private var manager = TunnelManager.shared
-    @State private var hoveredTunnelID: UUID?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,16 +58,10 @@ struct TrayPopoverView: View {
                                 isActive: manager.activeTunnelIDs.contains(tunnel.id),
                                 failureMessage: manager.errors[tunnel.id],
                                 onToggle: { manager.toggleTunnel(id: tunnel.id) },
-                                onDelete: {
-                                    if let index = manager.tunnels.firstIndex(where: { $0.id == tunnel.id }) {
-                                        manager.removeTunnel(at: index)
-                                    }
-                                },
+                                onDelete: { confirmDelete(tunnel) },
+                                onClone: { SheetWindow.shared.show(type: .clone(tunnel: tunnel, manager: manager)) },
                                 onEdit: { SheetWindow.shared.show(type: .edit(tunnel: tunnel, manager: manager)) }
                             )
-                            .onHover { isHovered in
-                                hoveredTunnelID = isHovered ? tunnel.id : nil
-                            }
                         }
                     }
                     .padding(12)
@@ -76,6 +69,24 @@ struct TrayPopoverView: View {
             }
         }
         .frame(maxHeight: .infinity)
+    }
+
+    private func confirmDelete(_ tunnel: TunnelConfig) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Delete “\(tunnel.name)”?"
+        alert.informativeText = manager.activeTunnelIDs.contains(tunnel.id)
+            ? "The tunnel is active and will be stopped. This can't be undone."
+            : "This can't be undone."
+        alert.addButton(withTitle: "Delete").hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn,
+              let index = manager.tunnels.firstIndex(where: { $0.id == tunnel.id }) else { return }
+
+        SheetWindow.shared.closeEditor(for: tunnel.id)
+        manager.removeTunnel(at: index)
     }
 
     private var footer: some View {

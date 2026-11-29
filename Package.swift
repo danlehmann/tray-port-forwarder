@@ -9,6 +9,10 @@ let package = Package(
         .executableTarget(
             name: "PortForwarder",
             swiftSettings: [.unsafeFlags(["-parse-as-library"])]
+        ),
+        .testTarget(
+            name: "PortForwarderTests",
+            dependencies: ["PortForwarder"]
         )
     ]
 )

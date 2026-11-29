@@ -6,6 +6,7 @@ struct TunnelRow: View {
     let failureMessage: String?
     let onToggle: () -> Void
     let onDelete: () -> Void
+    let onClone: () -> Void
     let onEdit: () -> Void
 
     var body: some View {
@@ -23,16 +24,17 @@ struct TunnelRow: View {
                     Image(systemName: "arrow.right.arrow.left")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text("\(tunnel.localPort) → \(tunnel.remoteHost):\(tunnel.remotePort)")
+                    Text("\(tunnel.localPort) → \(tunnel.forwardTarget)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .truncationMode(.middle)
                 }
                 HStack(spacing: 4) {
                     Image(systemName: "server.rack")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text("SSH: \(tunnel.sshUser)@\(tunnel.sshHost)")
+                    Text("SSH: \(tunnel.sshDestination)\(tunnel.sshPort == 22 ? "" : ":\(tunnel.sshPort)")")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -61,6 +63,14 @@ struct TunnelRow: View {
                 }
                 .buttonStyle(.plain)
                 .help("Edit tunnel")
+
+                Button(action: onClone) {
+                    Image(systemName: "plus.square.on.square")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Clone tunnel")
 
                 Button(action: onDelete) {
                     Image(systemName: "trash.circle")
